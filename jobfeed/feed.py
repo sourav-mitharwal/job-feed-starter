@@ -4,12 +4,12 @@ import json, re
 CITY_ALIASES = {"bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai"}
 
 def load(path="data/jobs.json"):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def normalize_city(city):
-    c = city.strip()
+    c = " ".join(city.split())
     key = c.casefold()
     return CITY_ALIASES.get(key, c.title())
 
@@ -34,7 +34,7 @@ def dedupe(jobs):
         k = (
             j["company"].strip().casefold(),
             j["title"].strip().casefold(),
-            j["city"].strip().casefold(),
+            normalize_city(j["city"]).casefold(),
         )
         if k not in seen:
             seen.add(k)
@@ -77,10 +77,10 @@ def search(jobs, city=None, role_contains=None, fresher_only=True):
             if query in job["title"].casefold()
         ]
 
-    unique_jobs = dedupe(normalized)
-
-    return sorted(
-        unique_jobs,
+    newest_first = sorted(
+        normalized,
         key=lambda job: job["posted_on"],
         reverse=True
     )
+
+    return dedupe(newest_first)

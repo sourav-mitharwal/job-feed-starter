@@ -1,4 +1,4 @@
-﻿# Job Feed API
+# Job Feed API
 
 A small Python job feed that cleans and searches 325 fictional job posts.
 
@@ -15,22 +15,41 @@ A small Python job feed that cleans and searches 325 fictional job posts.
 ## Requirements
 
 - Python 3.9+
-- Flask
-- pytest
+- Dependencies listed in requirements.txt
 
 ## Setup
 
-Install dependencies:
+Create a virtual environment and install dependencies.
 
-    uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
+### Windows (PowerShell)
+
+    py -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+### Linux / macOS
+
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
 
 ## Run tests
 
+### Windows
+
     .\.venv\Scripts\python.exe -m pytest -q
+
+### Linux / macOS
+
+    .venv/bin/python -m pytest -q
 
 ## Start the API
 
+### Windows
+
     .\.venv\Scripts\python.exe -m flask --app jobfeed.api run
+
+### Linux / macOS
+
+    .venv/bin/python -m flask --app jobfeed.api run
 
 API address: http://127.0.0.1:5000
 

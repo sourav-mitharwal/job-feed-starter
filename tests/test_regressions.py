@@ -3,6 +3,7 @@ from jobfeed.feed import (
     min_years,
     dedupe,
     fresher_feed,
+    search,
 )
 
 
@@ -88,7 +89,6 @@ def test_fresher_feed_does_not_mutate_input():
 
     assert jobs[0]["city"] == original_city
 
-from jobfeed.feed import search
 
 
 def sample_search_jobs():
@@ -171,3 +171,35 @@ def test_search_does_not_mutate_input():
     search(jobs, city="Pune")
 
     assert jobs == original
+
+def test_search_keeps_newest_record_when_duplicates_exist():
+    jobs = [
+        {
+            "company": "Acme",
+            "title": "Data Analyst",
+            "city": "Pune",
+            "experience": "Fresher",
+            "posted_on": "2026-11-10",
+        },
+        {
+            "company": "Acme",
+            "title": "Data Analyst",
+            "city": "Pune",
+            "experience": "Fresher",
+            "posted_on": "2026-11-25",
+        },
+    ]
+
+    result = search(jobs)
+
+    assert len(result) == 1
+    assert result[0]["posted_on"] == "2026-11-25"
+
+
+def test_dedupe_treats_city_aliases_as_the_same_city():
+    jobs = [
+        {"company": "Acme", "title": "Analyst", "city": "Gurgaon"},
+        {"company": "Acme", "title": "Analyst", "city": "Gurugram"},
+    ]
+
+    assert len(dedupe(jobs)) == 1
