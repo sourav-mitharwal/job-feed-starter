@@ -3,6 +3,7 @@ import pytest
 pytest.importorskip("flask")
 
 from jobfeed.api import create_app
+from jobfeed.feed import is_fresher
 
 
 @pytest.fixture
@@ -19,7 +20,9 @@ def test_get_jobs_returns_json_list(client):
 
     assert response.status_code == 200
     assert response.is_json
-    assert isinstance(response.get_json(), list)
+    jobs = response.get_json()
+    assert isinstance(jobs, list)
+    assert len(jobs) > 0
 
 
 def test_city_and_role_filters(client):
@@ -28,22 +31,32 @@ def test_city_and_role_filters(client):
     assert response.status_code == 200
     jobs = response.get_json()
 
+    assert len(jobs) > 0
     assert all(job["city"] == "Pune" for job in jobs)
     assert all("analyst" in job["title"].casefold() for job in jobs)
 
 
 def test_city_alias_returns_same_results(client):
-    pune = client.get("/jobs?city=bangalore").get_json()
+    bangalore = client.get("/jobs?city=bangalore").get_json()
     bengaluru = client.get("/jobs?city=Bengaluru").get_json()
 
-    assert pune == bengaluru
+    assert len(bengaluru) > 0
+    assert bangalore == bengaluru
 
 
 def test_results_are_newest_first(client):
     jobs = client.get("/jobs").get_json()
     dates = [job["posted_on"] for job in jobs]
 
+    assert len(jobs) > 0
     assert dates == sorted(dates, reverse=True)
+
+
+def test_api_returns_only_fresher_friendly_jobs_by_default(client):
+    jobs = client.get("/jobs").get_json()
+
+    assert len(jobs) > 0
+    assert all(is_fresher(job) for job in jobs)
 
 
 def test_blank_parameters_equal_missing_parameters(client):
@@ -51,6 +64,16 @@ def test_blank_parameters_equal_missing_parameters(client):
     blank = client.get("/jobs?city=&q=").get_json()
 
     assert blank == normal
+
+
+def test_repeated_parameters_use_first_value(client):
+    expected = client.get("/jobs?city=Pune&q=analyst").get_json()
+    repeated = client.get(
+        "/jobs?city=Pune&city=Delhi&q=analyst&q=developer"
+    ).get_json()
+
+    assert len(expected) > 0
+    assert repeated == expected
 
 
 def test_no_match_returns_empty_list(client):
@@ -77,6 +100,7 @@ def test_app_works_from_another_working_directory(monkeypatch, tmp_path):
 
     assert response.status_code == 200
     assert response.is_json
+    assert len(response.get_json()) > 0
 
 
 def test_requests_do_not_mutate_loaded_jobs():

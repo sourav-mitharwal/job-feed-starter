@@ -1,10 +1,10 @@
-- Fixed case-insensitive city normalization and city aliases.
-- Fixed experience parsing to use the minimum year value in a range.
-- Fixed duplicate detection for capitalization, whitespace, and city aliases.
-- Changed fresher-feed processing to normalize, filter, then deduplicate.
+- City aliases and inconsistent whitespace caused equivalent locations to be treated differently.
+- Experience ranges needed their minimum year value to identify fresher-friendly posts correctly.
+- Experienced duplicates could hide fresher listings when deduplication ran before filtering.
+- Duplicate detection did not consistently handle capitalization, whitespace, and city aliases.
+- Normalized city names, filtered fresher jobs, and deduplicated the resulting feed.
 - Added search() with city, title substring, fresher-only, and newest-first filtering.
-- Added a Flask GET /jobs endpoint using an application factory.
-- Loads job data once when the application is created.
+- Added a Flask GET /jobs endpoint using an application factory; job data loads once.
 - Added regression and API tests; original supplied tests remain unchanged.
 - Kept feed.py independent of Flask.
-- Discarded no supplied functionality or data format; kept implementation scoped to the backend track.
+- Discarded no supplied functionality or data format; implementation stays within the backend track.
